@@ -1,5 +1,6 @@
-import "./style.css";
+import "@/style.css";
+import { setupApp } from "@/app.ts";
 
-document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
-<h1>Layout Engine</h1>
-`;
+const container = document.querySelector<HTMLDivElement>("#app")!;
+
+void setupApp(container);
