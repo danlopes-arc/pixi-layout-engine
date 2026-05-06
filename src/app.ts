@@ -1,5 +1,5 @@
 import { backgroundColor, Box, children, height, paddingAll, width } from "@/layout/box.ts";
-import { px } from "@/layout/unit.ts";
+import { percent, px } from "@/layout/unit.ts";
 import { compute } from "@/layout/compute.ts";
 import { toPixiContainer } from "@/layout/render-pixi.ts";
 import { Application } from "pixi.js";
@@ -17,7 +17,14 @@ export async function setupApp(element: HTMLElement): Promise<void> {
 
   element.appendChild(application.canvas);
 
-  const layout = compute(createNodeTree());
+  const layout = compute(
+    createNodeTree(),
+    {
+      width: application.renderer.width,
+      height: application.renderer.height,
+    },
+    { x: 0, y: 0 },
+  );
 
   const container = toPixiContainer(layout, { x: 48, y: 48 });
 
@@ -48,7 +55,18 @@ function createNodeTree(): Node {
                 height(px(88)),
                 backgroundColor("purple"),
                 children(
-                  Box(paddingAll(10), width(px(120)), height(px(44)), backgroundColor("pink")),
+                  Box(
+                    paddingAll(10),
+                    width(percent(75)),
+                    height(percent(50)),
+                    backgroundColor("pink"),
+                  ),
+                  Box(
+                    paddingAll(10),
+                    width(percent(50)),
+                    height(percent(25)),
+                    backgroundColor("gray"),
+                  ),
                 ),
               ),
             ),

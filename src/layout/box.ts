@@ -1,5 +1,5 @@
 import type { Background, Color, Modifier, SideSpacing, Sizing } from "@/layout/types/util.ts";
-import type { DimensionValue } from "@/layout/unit.ts";
+import type { BaseLength } from "@/layout/unit.ts";
 import { fit } from "@/layout/unit.ts";
 import type { Node } from "@/layout/types";
 
@@ -116,7 +116,7 @@ export function children(...children: Node[]): Modifier<BoxProps> {
   });
 }
 
-export function width(base: DimensionValue): Modifier<BoxProps> {
+export function width(base: BaseLength): Modifier<BoxProps> {
   return (props) => ({
     ...props,
     size: {
@@ -126,7 +126,7 @@ export function width(base: DimensionValue): Modifier<BoxProps> {
   });
 }
 
-export function height(base: DimensionValue): Modifier<BoxProps> {
+export function height(base: BaseLength): Modifier<BoxProps> {
   return (props) => ({
     ...props,
     size: {

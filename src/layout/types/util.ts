@@ -1,4 +1,4 @@
-import type { DimensionValue } from "@/layout/unit.ts";
+import type { BaseLength } from "@/layout/unit.ts";
 
 export type Sizing = {
   width: Dimensioning;
@@ -6,7 +6,7 @@ export type Sizing = {
 };
 
 export type Dimensioning = {
-  base: DimensionValue;
+  base: BaseLength;
 };
 
 export type Color =

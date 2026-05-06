@@ -12,6 +12,11 @@ export type FractionUnit = {
   value: number;
 };
 
+export type PercentageUnit = {
+  type: "percentage";
+  value: number;
+};
+
 export type PixelUnit = {
   type: "pixel";
   value: number;
@@ -21,7 +26,7 @@ export type Fit = {
   type: "fit";
 };
 
-export type DimensionValue = PixelUnit | Fit;
+export type BaseLength = PixelUnit | Fit | PercentageUnit;
 
 export type BoundingValue = PixelUnit | None;
 
@@ -35,6 +40,10 @@ export function rem(value: number): RootUnit {
 
 export function fr(value: number): FractionUnit {
   return { type: "fraction", value };
+}
+
+export function percent(value: number): PercentageUnit {
+  return { type: "percentage", value };
 }
 
 export function px(value: number): PixelUnit {
