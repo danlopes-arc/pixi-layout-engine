@@ -1,4 +1,5 @@
 import { backgroundColor, Box, children, height, paddingAll, width } from "@/layout/box.ts";
+import { px } from "@/layout/unit.ts";
 import { compute } from "@/layout/compute.ts";
 import { toPixiContainer } from "@/layout/render-pixi.ts";
 import { Application } from "pixi.js";
@@ -26,27 +27,29 @@ export async function setupApp(element: HTMLElement): Promise<void> {
 function createNodeTree(): Node {
   return Box(
     paddingAll(40),
-    width(520),
+    width(px(520)),
     backgroundColor("white"),
     children(
       Box(
         paddingAll(28),
         backgroundColor("gray"),
         children(
-          Box(backgroundColor("red"), paddingAll(18), width(420), height(56)),
-          Box(backgroundColor("green"), paddingAll(18), width(360), height(56)),
-          Box(backgroundColor("blue"), paddingAll(18), width(460), height(72)),
+          Box(backgroundColor("red"), paddingAll(18), width(px(420)), height(px(56))),
+          Box(backgroundColor("green"), paddingAll(18), width(px(360)), height(px(56))),
+          Box(backgroundColor("blue"), paddingAll(18), width(px(460)), height(px(72))),
           Box(
             backgroundColor("orange"),
             paddingAll(20),
-            width(440),
+            width(px(440)),
             children(
               Box(
                 paddingAll(14),
-                width(260),
-                height(88),
+                width(px(260)),
+                height(px(88)),
                 backgroundColor("purple"),
-                children(Box(paddingAll(10), width(120), height(44), backgroundColor("pink"))),
+                children(
+                  Box(paddingAll(10), width(px(120)), height(px(44)), backgroundColor("pink")),
+                ),
               ),
             ),
           ),

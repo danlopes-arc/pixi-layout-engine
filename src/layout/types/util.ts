@@ -1,13 +1,13 @@
+import type { DimensionValue } from "@/layout/unit.ts";
+
 export type Sizing = {
   width: Dimensioning;
   height: Dimensioning;
 };
 
 export type Dimensioning = {
-  base: WithAuto<number>;
+  base: DimensionValue;
 };
-
-export type WithAuto<T> = T | "auto";
 
 export type Color =
   | "transparent"

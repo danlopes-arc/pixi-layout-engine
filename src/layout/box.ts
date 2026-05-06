@@ -1,11 +1,6 @@
-import type {
-  Background,
-  Color,
-  Modifier,
-  SideSpacing,
-  Sizing,
-  WithAuto,
-} from "@/layout/types/util.ts";
+import type { Background, Color, Modifier, SideSpacing, Sizing } from "@/layout/types/util.ts";
+import type { DimensionValue } from "@/layout/unit.ts";
+import { fit } from "@/layout/unit.ts";
 import type { Node } from "@/layout/types";
 
 export type BoxNode = {
@@ -26,8 +21,8 @@ export function Box(...modifiers: Modifier<BoxProps>[]): BoxNode {
     children: [],
     background: { color: "transparent" },
     size: {
-      width: { base: "auto" },
-      height: { base: "auto" },
+      width: { base: fit() },
+      height: { base: fit() },
     },
   };
 
@@ -121,7 +116,7 @@ export function children(...children: Node[]): Modifier<BoxProps> {
   });
 }
 
-export function width(base: WithAuto<number>): Modifier<BoxProps> {
+export function width(base: DimensionValue): Modifier<BoxProps> {
   return (props) => ({
     ...props,
     size: {
@@ -131,7 +126,7 @@ export function width(base: WithAuto<number>): Modifier<BoxProps> {
   });
 }
 
-export function height(base: WithAuto<number>): Modifier<BoxProps> {
+export function height(base: DimensionValue): Modifier<BoxProps> {
   return (props) => ({
     ...props,
     size: {
