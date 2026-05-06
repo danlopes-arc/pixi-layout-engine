@@ -2,7 +2,7 @@ import { backgroundColor, Box, children, height, paddingAll, width } from "@/lay
 import { compute } from "@/layout/compute.ts";
 import { toPixiContainer } from "@/layout/render-pixi.ts";
 import { Application } from "pixi.js";
-import type { Node } from "@/layout/types/node.ts";
+import type { Node } from "@/layout/types";
 
 export async function setupApp(element: HTMLElement): Promise<void> {
   const application = new Application();

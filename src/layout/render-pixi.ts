@@ -1,4 +1,4 @@
-import type { Layout } from "@/layout/types/display.ts";
+import type { Layout } from "@/layout/types";
 import type { Position } from "@/layout/types/util.ts";
 import { Container, Graphics } from "pixi.js";
 

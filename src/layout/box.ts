@@ -1,5 +1,24 @@
-import type { BoxNode, BoxProps, Node } from "@/layout/types/node.ts";
-import type { Color, Modifier, SideSpacing, WithAuto } from "@/layout/types/util.ts";
+import type {
+  Background,
+  Color,
+  Modifier,
+  SideSpacing,
+  Sizing,
+  WithAuto,
+} from "@/layout/types/util.ts";
+import type { Node } from "@/layout/types";
+
+export type BoxNode = {
+  type: "box";
+  props: BoxProps;
+};
+
+export type BoxProps = {
+  padding: SideSpacing;
+  children: Node[];
+  background: Background;
+  size: Sizing;
+};
 
 export function Box(...modifiers: Modifier<BoxProps>[]): BoxNode {
   const defaults: BoxProps = {

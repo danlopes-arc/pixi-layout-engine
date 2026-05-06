@@ -1,5 +1,4 @@
-import type { Node } from "@/layout/types/node.ts";
-import type { Layout } from "@/layout/types/display.ts";
+import type { Layout, Node } from "@/layout/types";
 import type { Position } from "@/layout/types/util.ts";
 
 export function compute(node: Node, offset: Position = { x: 0, y: 0 }): Layout {

@@ -1,5 +1,6 @@
 import type { Size } from "pixi.js";
 import type { Background, Position } from "@/layout/types/util.ts";
+import type { BoxNode } from "@/layout/box.ts";
 
 export type BoxLayout = {
   position: Position;
@@ -9,3 +10,5 @@ export type BoxLayout = {
 };
 
 export type Layout = BoxLayout;
+
+export type Node = BoxNode;
