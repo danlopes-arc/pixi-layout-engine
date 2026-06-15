@@ -1,6 +1,6 @@
 import type { Layout, Node } from "@/layout/types";
 import type { Position } from "@/layout/types/util.ts";
-import type { BaseLength } from "@/layout/unit.ts";
+import type { BaseLength, FractionUnit } from "@/layout/unit.ts";
 
 export type AvailableSize = {
   width: AvailableLength;
@@ -9,10 +9,15 @@ export type AvailableSize = {
 
 export type AvailableLength = number | "fit";
 
+type FractionMainOption = {
+  fractionMainAllocated?: number;
+};
+
 export function compute(
   node: Node,
   available: AvailableSize,
   offset: Position = { x: 0, y: 0 },
+  fractionMain?: FractionMainOption,
 ): Layout {
   const { padding, children, background, size } = node.props;
 
@@ -20,36 +25,53 @@ export function compute(
   const verticalPadding = padding.top + padding.bottom;
 
   const resolvedWidth = resolveLength(size.width.base, available.width);
-  const resolvedHeight = resolveLength(size.height.base, available.height);
+  const resolvedHeight = resolveResolvedMainHeight({
+    heightBase: size.height.base,
+    availableHeight: available.height,
+    fractionMainAllocated: fractionMain?.fractionMainAllocated,
+  });
 
   const availableWidth = resolveAvailableLength(resolvedWidth, horizontalPadding, available.width);
   const availableHeight = resolveAvailableLength(resolvedHeight, verticalPadding, available.height);
 
   const contentX = padding.left;
-  let contentY = padding.top;
 
-  const childLayouts: Layout[] = [];
-
+  let childLayouts: Layout[];
   let contentWidth = 0;
   let contentHeight = 0;
 
-  for (const child of children) {
-    const childLayout = compute(
-      child,
-      { width: availableWidth, height: availableHeight },
-      { x: contentX, y: contentY },
-    );
+  if (
+    typeof availableHeight === "number" &&
+    children.some((child) => isFractionBase(child.props.size.height.base))
+  ) {
+    ({ childLayouts, contentWidth, contentHeight } = layoutChildrenWithFractionMainAxis({
+      children,
+      innerWidthAvail: availableWidth,
+      innerHeightAvail: availableHeight,
+      contentX,
+      paddingTop: padding.top,
+    }));
+  } else {
+    let contentY = padding.top;
+    childLayouts = [];
+    for (const child of children) {
+      const childLayout = compute(
+        child,
+        { width: availableWidth, height: availableHeight },
+        { x: contentX, y: contentY },
+      );
 
-    contentWidth = Math.max(contentWidth, childLayout.size.width);
-    contentHeight += childLayout.size.height;
+      contentWidth = Math.max(contentWidth, childLayout.size.width);
+      contentHeight += childLayout.size.height;
 
-    contentY += childLayout.size.height;
+      contentY += childLayout.size.height;
 
-    childLayouts.push(childLayout);
+      childLayouts.push(childLayout);
+    }
   }
 
   const width = resolvedWidth === "fit" ? contentWidth + horizontalPadding : resolvedWidth;
-  const height = resolvedHeight === "fit" ? contentHeight + horizontalPadding : resolvedHeight;
+  const height = resolvedHeight === "fit" ? contentHeight + verticalPadding : resolvedHeight;
 
   return {
     position: offset,
@@ -59,16 +81,100 @@ export function compute(
   };
 }
 
+function layoutChildrenWithFractionMainAxis(parameters: {
+  children: Node[];
+  innerWidthAvail: AvailableLength;
+  innerHeightAvail: number;
+  contentX: number;
+  paddingTop: number;
+}): { childLayouts: Layout[]; contentWidth: number; contentHeight: number } {
+  const { children, innerWidthAvail, innerHeightAvail, contentX, paddingTop } = parameters;
+
+  let usedNonFraction = 0;
+  let fractionWeightSum = 0;
+
+  for (const child of children) {
+    const heightBase = child.props.size.height.base;
+    if (isFractionBase(heightBase)) {
+      fractionWeightSum += heightBase.value;
+      continue;
+    }
+
+    const measuredLayout = compute(
+      child,
+      { width: innerWidthAvail, height: innerHeightAvail },
+      { x: 0, y: 0 },
+    );
+    usedNonFraction += measuredLayout.size.height;
+  }
+
+  const remaining = Math.max(0, innerHeightAvail - usedNonFraction);
+  const fractionalDenominator = Math.max(fractionWeightSum, 1);
+
+  let contentY = paddingTop;
+  const childLayouts: Layout[] = [];
+  let contentWidth = 0;
+  let contentHeight = 0;
+
+  for (let index = 0; index < children.length; index++) {
+    const child = children[index]!;
+    let childLayout: Layout;
+
+    const heightBase = child.props.size.height.base;
+    if (isFractionBase(heightBase)) {
+      const weight = heightBase.value;
+      const allocatedMain = remaining * (weight / fractionalDenominator);
+      childLayout = compute(
+        child,
+        { width: innerWidthAvail, height: innerHeightAvail },
+        { x: contentX, y: contentY },
+        { fractionMainAllocated: allocatedMain },
+      );
+    } else {
+      childLayout = compute(
+        child,
+        { width: innerWidthAvail, height: innerHeightAvail },
+        { x: contentX, y: contentY },
+      );
+    }
+
+    contentWidth = Math.max(contentWidth, childLayout.size.width);
+    contentHeight += childLayout.size.height;
+    contentY += childLayout.size.height;
+    childLayouts.push(childLayout);
+  }
+
+  return { childLayouts, contentWidth, contentHeight };
+}
+
+function resolveResolvedMainHeight(parameters: {
+  heightBase: BaseLength;
+  availableHeight: AvailableLength;
+  fractionMainAllocated?: number;
+}): number | "fit" {
+  const { heightBase, availableHeight, fractionMainAllocated } = parameters;
+
+  if (heightBase.type === "fraction" && fractionMainAllocated !== undefined) {
+    return fractionMainAllocated;
+  }
+
+  return resolveLength(heightBase, availableHeight);
+}
+
+function isFractionBase(base: BaseLength): base is FractionUnit {
+  return base.type === "fraction";
+}
+
 function resolveAvailableLength(
   outerLength: number | "fit",
-  padding: number,
+  edgePadding: number,
   available: AvailableLength,
 ): AvailableLength {
   if (outerLength === "fit") {
     return available;
   }
 
-  return outerLength - padding;
+  return outerLength - edgePadding;
 }
 
 function resolveLength(base: BaseLength, available: AvailableLength): number | "fit" {
@@ -85,6 +191,15 @@ function resolveLength(base: BaseLength, available: AvailableLength): number | "
       }
 
       return (available * base.value) / 100;
+    }
+    case "fraction": {
+      if (available === "fit") {
+        return "fit";
+      }
+
+      const weight = base.value;
+
+      return (available * weight) / Math.max(weight, 1);
     }
   }
 }

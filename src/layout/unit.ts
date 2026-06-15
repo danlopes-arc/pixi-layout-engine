@@ -26,7 +26,7 @@ export type Fit = {
   type: "fit";
 };
 
-export type BaseLength = PixelUnit | Fit | PercentageUnit;
+export type BaseLength = PixelUnit | Fit | PercentageUnit | FractionUnit;
 
 export type BoundingValue = PixelUnit | None;
 
